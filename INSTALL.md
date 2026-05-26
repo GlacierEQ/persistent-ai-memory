@@ -2,7 +2,31 @@
 
 This guide provides multiple installation methods for the Persistent AI Memory System.
 
-## 🚀 Quick Installation Methods
+## 🚀 Primary Integration: OpenWebUI Plugin
+
+**Most users should deploy the system as an OpenWebUI Function:**
+
+1. **Copy the plugin file:**
+   - Navigate to OpenWebUI → **Settings → Functions → +New Function**
+   - Select "Create from Python Editor"
+   - Paste entire contents of `ai_memory_short_term.py`
+   - Click Save
+
+2. **Configure settings:**
+   - Set trigger to `Inlet` (enables memory injection)
+   - Adjust memory scoring and filtering preferences
+   - Enable/disable memory display in responses
+
+3. **Verify it works:**
+   - Start a conversation
+   - Check that memories are being extracted
+   - Verify relevant memories appear when appropriate
+
+**That's it!** The system is now integrated into your OpenWebUI chat.
+
+---
+
+## 💻 System Installation (For Development or MCP Server)
 
 ### Method 1: One-Command Installation (Linux/macOS)
 
@@ -68,8 +92,8 @@ python tests/test_health_check.py
 # Test basic functionality
 python examples/basic_usage.py
 
-# Check if all databases are created
-python -c "import asyncio; from ai_memory_core import PersistentAIMemorySystem; asyncio.run(PersistentAIMemorySystem().get_system_health())"
+# Verify core system initializes
+python -c "from ai_memory_core import AIMemorySystem; system = AIMemorySystem(); print('✅ System initialized successfully')"
 ```
 
 ## 🛠️ Development Installation
@@ -86,26 +110,37 @@ This installs additional development dependencies for testing and code quality.
 
 ## 🔧 Configuration
 
-The system works out-of-the-box with sensible defaults, but you can customize:
+The system works out-of-the-box with sensible defaults, but you can customize via environment variables:
 
-### LM Studio Integration
+### Environment Variables
 
-If you have LM Studio running locally:
-```python
-from ai_memory_core import PersistentAIMemorySystem
+```bash
+# Data storage location
+export AI_MEMORY_DATA_DIR="/path/to/your/data"
 
-memory = PersistentAIMemorySystem(
-    embedding_service_url="http://localhost:1234/v1/embeddings"
-)
+# Logs location
+export AI_MEMORY_LOG_DIR="/path/to/your/logs"
+
+# Embedding provider (optional)
+export OPENAI_API_KEY="sk-..."
+export OLLAMA_API_URL="http://localhost:11434"
 ```
 
-### Custom Database Location
+### Using in Python Code
 
 ```python
-memory = PersistentAIMemorySystem(
-    db_path="/path/to/your/custom/memory.db"
-)
+from ai_memory_core import AIMemorySystem
+
+# Create system with default settings
+system = AIMemorySystem()
+
+# Or customize paths via environment variables
+import os
+os.environ["AI_MEMORY_DATA_DIR"] = "/custom/path"
+system = AIMemorySystem()
 ```
+
+For detailed configuration options, see [CONFIGURATION.md](CONFIGURATION.md).
 
 ## 🚨 Troubleshooting
 
@@ -134,6 +169,152 @@ memory = PersistentAIMemorySystem(
    ModuleNotFoundError: No module named 'ai_memory_core'
    ```
    Solution: Make sure you ran `pip install -e .` in the project directory
+
+### GitHub Issue Resolutions
+
+#### Issue: `ModuleNotFoundError: No module named 'database_maintenance'`
+
+**Cause:** Using an older version of the repository before `database_maintenance.py` was added.
+
+**Solution:**
+1. Update to the latest version: `git pull origin main`
+2. Verify the file exists: `ls database_maintenance.py` (Linux/macOS) or `dir database_maintenance.py` (Windows)
+3. Reinstall: `pip install -e .`
+
+#### Issue: `NameError: name 'self' is not defined` in `EmbeddingService`
+
+**Cause:** This issue occurred in older versions of the code. The current version should not have this error.
+
+**Solution:**
+1. Update to the latest version: `git pull origin main`
+2. Clear Python cache: 
+   - Linux/macOS: `find . -type d -name __pycache__ -exec rm -r {} +`
+   - Windows: Delete `__pycache__` folders manually
+3. Reinstall: `pip install -e .`
+
+#### Issue: `test_health_check.py` appears empty or doesn't run
+
+**Cause:** Using an older version before the health check script was implemented.
+
+**Solution:**
+1. Update to the latest version: `git pull origin main`
+2. Run the health check: `python tests/test_health_check.py`
+
+The health check will:
+- Verify all required modules are installed
+- Validate your embedding configuration
+- Test database initialization
+- Provide clear feedback on what's working and what needs attention
+
+#### Issue: Examples don't import `ai_memory_core`
+
+**Cause:** Not in the correct directory or package not installed.
+
+**Solution:**
+```bash
+# Ensure you're in the persistent-ai-memory directory
+cd /path/to/persistent-ai-memory
+
+# Install in development mode
+pip install -e .
+
+# Now examples will work
+python examples/basic_usage.py
+```
+
+### Platform-Specific Issues
+
+#### Windows Path Errors
+
+**Issue:** Directory paths with backslashes causing errors
+
+**Solution:** The system supports both styles:
+```python
+# Both work on Windows:
+path1 = "C:\\Users\\YourUsername\\.ai_memory"           # Backslashes (escaped)
+path2 = "C:/Users/YourUsername/.ai_memory"             # Forward slashes
+path3 = os.path.expanduser("~/.ai_memory")             # Recommended (most portable)
+```
+
+**For environment variables on Windows:**
+```cmd
+# Using Command Prompt:
+set AI_MEMORY_DATA_DIR=%USERPROFILE%\.ai_memory
+set AI_MEMORY_LOG_DIR=%USERPROFILE%\.ai_memory\logs
+
+# Using PowerShell:
+$env:AI_MEMORY_DATA_DIR = "$env:USERPROFILE\.ai_memory"
+$env:AI_MEMORY_LOG_DIR = "$env:USERPROFILE\.ai_memory\logs"
+```
+
+#### Windows Admin Privileges
+
+**Issue:** Getting permission errors on Windows
+
+**Solution:**
+1. Start Command Prompt or PowerShell as Administrator
+2. Install Python (if not already installed) with "Add Python to PATH" checked
+3. Run installation commands again
+
+#### Windows Execution Policy
+
+**Issue:** Script execution blocked on Windows
+
+**Solution:**
+```powershell
+# Temporarily allow script execution
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+
+# Or add -ExecutionPolicy flag:
+powershell -ExecutionPolicy RemoteSigned -File "script.ps1"
+```
+
+### Embedding Configuration
+
+#### Issue: Embedding service connection errors
+
+**Cause:** `embedding_config.json` not configured correctly or embedding service not running.
+
+**Solution:**
+1. Verify embedding service is running (LM Studio, Ollama, etc.)
+2. Check `embedding_config.json` configuration:
+   ```json
+   {
+     "embedding_configuration": {
+       "primary": {
+         "provider": "lm_studio",
+         "base_url": "http://localhost:1234"
+       }
+     }
+   }
+   ```
+3. Test connectivity:
+   ```bash
+   python -c "from ai_memory_core import PersistentAIMemorySystem; asyncio.run(PersistentAIMemorySystem().get_system_health())"
+   ```
+
+### Database Issues
+
+#### Issue: Database lock errors
+
+**Cause:** Multiple processes accessing the same database file simultaneously.
+
+**Solution:**
+1. Close all instances of the application
+2. Delete old lock files: `~/.ai_memory/*.db-wal` and `*.db-shm`
+3. Restart the application
+
+#### Issue: Permission denied accessing database files
+
+**Cause:** Database files created with different user account or restrictive permissions.
+
+**Solution:**
+```bash
+# Linux/macOS: Fix permissions
+chmod 644 ~/.ai_memory/*.db
+
+# Windows: Run command prompt as Administrator and reinstall
+```
 
 ### Platform-Specific Notes
 

@@ -14,9 +14,9 @@
 
 ## Step 2: Prepare Your Local Repository
 
-Open PowerShell in the `f:\Friday\persistent-ai-memory` directory and run:
+Open a terminal in your `persistent-ai-memory` project directory and run:
 
-```powershell
+```bash
 # Initialize git repository
 git init
 
@@ -24,26 +24,40 @@ git init
 git add .
 
 # Create initial commit
-git commit -m "Initial release: Persistent AI Memory System v1.0.0
+git commit -m "v1.5.0: OpenWebUI-native architecture, multi-tenant isolation, complete portability
 
-A comprehensive, real-time memory system for AI assistants built through 
-collaborative development between human creativity and AI assistance.
+## Major Changes from v1.1.0 to v1.5.0:
 
-🧠 Core Features:
-- Multi-database architecture with 5 specialized SQLite databases
-- Real-time conversation capture from VS Code and LM Studio  
-- Semantic search with vector embeddings
-- MCP server integration for AI assistants
-- Tool call logging and reflection capabilities
-- Cross-platform file monitoring
-- Comprehensive health monitoring system
+🎯 **Architecture Redesign**
+- OpenWebUI plugin as PRIMARY deployment method (not alternative)
+- Two-tier integration: short-term (OpenWebUI) + long-term (MCP server)
+- Simplified deployment for 80% of users
 
-👥 Contributors:
-- Project vision and testing by @yourusername
-- Implementation by GitHub Copilot  
-- Architectural guidance by ChatGPT
+🔐 **Multi-tenant Isolation & Security**
+- user_id and model_id now REQUIRED on all operations (configurable)
+- Strict memory segregation per user/model combination
+- Audit trail for all memory operations
+- AI system prompt templates included for auto-population
 
-Built with determination, debugged with patience, designed for the future.
+📦 **Complete System Portability**
+- Removed ALL hardcoded paths (/media/nate/Friday references gone)
+- Environment variables: AI_MEMORY_DATA_DIR, AI_MEMORY_LOG_DIR
+- Auto-creates directories on first run
+- Works on Linux, macOS, Windows without code changes
+
+✅ **Code Generalization**
+- FridayMemorySystem → AIMemorySystem
+- FridayMemoryMCPServer → AIMemoryMCPServer
+- Zero Friday-specific branding in codebase
+- Generic error messages and documentation
+
+📚 **Enhanced Documentation**
+- System prompts for AI assistants
+- Configuration guide with examples
+- User ID/Model ID setup instructions
+- Migration guide from v1.1.0
+
+Built with determination, debugged with patience, designed for universal deployment.
 
 Co-authored-by: GitHub Copilot <copilot@github.com>
 Co-authored-by: ChatGPT <chatgpt@openai.com>"
@@ -68,9 +82,9 @@ After pushing, go to your GitHub repository and:
 2. **Create Releases:**
    - Click "Releases" on the right sidebar
    - Click "Create a new release"
-   - Tag: `v1.0.0`
-   - Title: `Persistent AI Memory System v1.0.0`
-   - Description: Copy from the VICTORY_SESSION_SUMMARY.md
+   - Tag: `v1.5.0`
+   - Title: `Persistent AI Memory System v1.5.0 - Complete Generalization & Full Portability`
+   - Description: Copy from the commit message above
 
 3. **Enable Issues and Discussions:**
    - Go to Settings → Features
@@ -107,14 +121,14 @@ git commit -m "Add new feature: semantic tagging assistant"
 git push origin main
 
 # For releases
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.5.0
+git push origin v1.5.0
 ```
 
 ## 🎯 Repository Best Practices
 
 1. **Keep README.md updated** with new features
-2. **Use semantic versioning** (v1.0.0, v1.1.0, v2.0.0)
+2. **Use semantic versioning** (v1.0.0, v1.5.0, v2.0.0)
 3. **Write clear commit messages** 
 4. **Tag releases** for major milestones
 5. **Respond to issues** from the community
